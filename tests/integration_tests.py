@@ -68,12 +68,12 @@ def test_embedding_provider_real():
     assert len(result[0]) > 0  # 有返回向量
 
 
+@pytest.mark.skip(reason="OpenAI 已改為本地 SentenceTransformer 模型，此測試暫時停用")
 def test_embedding_provider_mock():
-    """測試模擬的嵌入提供者"""
+    """測試模擬的 OpenAI 嵌入提供者（已停用）"""
     from src.embedding_provider import OpenAIEmbeddingProvider
 
     with patch("openai.OpenAI") as mock_openai:
-        # 模擬 API 回應
         mock_client = MagicMock()
         mock_openai.return_value = mock_client
 
@@ -81,13 +81,28 @@ def test_embedding_provider_mock():
         mock_response.data = [MagicMock(embedding=[0.1, 0.2, 0.3, 0.4, 0.5])]
         mock_client.embeddings.create.return_value = mock_response
 
-        # 使用模擬的提供者
         provider = OpenAIEmbeddingProvider()
         result = provider.embed_texts(["這是測試文字"])
 
-        # 驗證結果
         assert len(result) == 1
         assert result[0] == [0.1, 0.2, 0.3, 0.4, 0.5]
+
+
+def test_sentence_transformer_embedding_provider():
+    """測試本地 SentenceTransformer 嵌入提供者"""
+    from src.embedding_provider import SentenceTransformerEmbeddingProvider
+
+    provider = SentenceTransformerEmbeddingProvider(model_name="all-MiniLM-L6-v2")
+    result = provider.embed_texts(["這是測試文字", "第二段測試文字"])
+
+    # 驗證結果數量
+    assert len(result) == 2
+    # 驗證每個嵌入為 list 型別
+    assert isinstance(result[0], list)
+    assert isinstance(result[1], list)
+    # all-MiniLM-L6-v2 輸出維度為 384
+    assert len(result[0]) == 384
+    assert len(result[1]) == 384
 
 
 def test_vector_database():

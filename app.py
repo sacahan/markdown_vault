@@ -8,10 +8,7 @@ import gradio as gr
 from typing import List, Dict, Any
 
 from src.text_splitter import TextSplitter
-from src.embedding_provider import (
-    OpenAIEmbeddingProvider,
-    SentenceTransformerEmbeddingProvider,
-)
+from src.embedding_provider import SentenceTransformerEmbeddingProvider
 from src.vector_database import VectorDatabase
 from src.file_processor import FileProcessor
 
@@ -22,10 +19,9 @@ DEFAULT_TOP_K = 10
 
 # 模型設定
 AVAILABLE_MODELS = {
-    "OpenAI (text-embedding-3-small)": "openai",
     "Local (all-MiniLM-L6-v2)": "minilm",
 }
-DEFAULT_MODEL_KEY = "OpenAI (text-embedding-3-small)"
+DEFAULT_MODEL_KEY = "Local (all-MiniLM-L6-v2)"
 
 
 class MarkdownVectorApp:
@@ -57,9 +53,8 @@ class MarkdownVectorApp:
             "preserve_headings_as_context": preserve_headings_as_context,
         }
 
-        # 初始化所有可用的嵌入提供者
+        # 初始化嵌入提供者（本地模型，無需 API Key）
         self.embedding_providers = {
-            "openai": OpenAIEmbeddingProvider(model_name="text-embedding-3-small"),
             "minilm": SentenceTransformerEmbeddingProvider(
                 model_name="all-MiniLM-L6-v2"
             ),
